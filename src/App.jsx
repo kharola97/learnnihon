@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import Navbar from './Components/Navbar'
 import useThemeEffect from './hooks/useThemeEffect'
-import Quiz from "./components/Quiz";
+import Quiz from "./Components/Quiz";
 import Chart from "./Components/Chart"
 import { hiragana } from "./data/hiragana";
 import { katakana } from "./data/katakana";
 import {hiraganaQuizDataset} from "./data/hiraganaQuizDataset"
 import {katakanaQuizDataset} from "./data/katakanaQuizDataset"
-
+import KanjiChart from "./Components/KanjiChart"
+import KanjiQuiz from './Components/kanjiQuiz';
 import { Routes, Route } from "react-router-dom";
 function App() {
   useThemeEffect();
@@ -17,6 +18,8 @@ function App() {
   
     <Navbar/>
   <Routes>
+    <Route path='/' element={<KanjiQuiz title="Kanji quiz"/>}/>
+    <Route path='/kanji' element={<KanjiChart  title="kanji chart"/>}/>
   <Route path="/hiragana" element={<Chart data={hiragana} title="Hiragana" />} />
   <Route path="/hiragana/test" element={<Quiz data={hiraganaQuizDataset} title="Hiragana" />} />
 

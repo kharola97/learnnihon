@@ -47,8 +47,8 @@ const handleHamburger = ()=>{
       <h1 className='sm:text-2xl text-sm font-bold text-black dark:text-white transition-colors duration-300'>
         Learn Nihon
       </h1>
-      <button className='sm:hidden px-2 py-2 ' onClick={handleHamburger }>
-       {IsOpen ? <RxCross1 className="text-2xl font-bold dark:text-white" /> : <  RxHamburgerMenu className="text-2xl font-bold dark:text-white" /> }
+      <button className='sm:hidden px-2 py-2 cursor-pointer' onClick={handleHamburger }>
+       {IsOpen ? <RxCross1 className="text-2xl font-bold dark:text-white " /> : <  RxHamburgerMenu className="text-2xl font-bold dark:text-white" /> }
       </button>
          <div className=" hidden md:flex gap-4 justify-center items-center">
 
