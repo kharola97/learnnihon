@@ -75,7 +75,7 @@ const handleHamburger = ()=>{
   </NavLink>
 
   <NavLink to="/katakana"   className={({ isActive }) =>
-    `md:px-4 md:py-2 text-sm md:text-xl rounded transition-all duration-200
+    `md:px-4 md:py-2 text-sm md:text-xl rounded transition-all duration-200 overflow-hidden
      ${
        isActive
          ? "bg-blue-100 dark:bg-gray-700 border border-blue-300 text-blue-700 font-semibold"
@@ -104,7 +104,7 @@ const handleHamburger = ()=>{
       </button>
 </div>
    
-   <div className={`absolute top-full left-0 w-full flex flex-col justify-center items-center py-2 gap-2 transition-all duration-300 ease-in-out ${IsOpen ? "max-h-60 opacity-100 translate-y-0" : "max-h-0 opacity-0 overflow-hidden -translate-y-2 "} bg-white/80 dark:bg-gray-900/80 backdrop-blur-md
+   <div className={`absolute top-full left-0 w-full flex flex-col justify-center items-center py-2 gap-2 transition-all duration-300 ease-in-out ${IsOpen ? "max-h-60 opacity-100 translate-y-0" : "max-h-0 opacity-0 overflow-hidden pointer-events-none "} bg-white/80 dark:bg-gray-900/80 backdrop-blur-md
  shadow-md border-b z-50`}>
     <NavLink to="/hiragana"   className={({ isActive }) =>
     `text-sm rounded-lg transition-all duration-200 w-full py-2 text-center

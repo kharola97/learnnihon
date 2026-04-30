@@ -8,8 +8,9 @@ import { katakana } from "./data/katakana";
 import {hiraganaQuizDataset} from "./data/hiraganaQuizDataset"
 import {katakanaQuizDataset} from "./data/katakanaQuizDataset"
 import KanjiChart from "./Components/KanjiChart"
-import KanjiQuiz from './Components/kanjiQuiz';
+import KanjiQuiz from './Components/KanjiQuiz';
 import { Routes, Route } from "react-router-dom";
+import VocabChart from './Components/VocabChart';
 function App() {
   useThemeEffect();
 
@@ -18,7 +19,8 @@ function App() {
   
     <Navbar/>
   <Routes>
-    <Route path='/' element={<KanjiQuiz title="Kanji quiz"/>}/>
+    <Route path='/' element={<VocabChart title="Vocab chart"/>}/>
+    <Route path='/kanji/test' element={<KanjiQuiz title="Kanji quiz"/>}/>
     <Route path='/kanji' element={<KanjiChart  title="kanji chart"/>}/>
   <Route path="/hiragana" element={<Chart data={hiragana} title="Hiragana" />} />
   <Route path="/hiragana/test" element={<Quiz data={hiraganaQuizDataset} title="Hiragana" />} />
