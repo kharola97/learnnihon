@@ -1,44 +1,60 @@
 import React, { useState, useEffect } from "react";
+import QuizStats from "../QuizStats";
 
-const Quiz = ({data , title}) => {
+const Quiz = ({ data, title }) => {
+  
   const [currentChar, setCurrentChar] = useState(null);
   const [options, setOptions] = useState([]);
   const [selectedOption, setSelectedOption] = useState(null);
   const [showNext, setShowNext] = useState(false);
   const [score, setScore] = useState(() => {
-    return Number(localStorage.getItem("score")) || 0;
+    return Number(localStorage.getItem(`${title}Quiz_score`)) || 0;
   });
   const [total, setTotal] = useState(() => {
-    return Number(localStorage.getItem("total")) || 0;
+    return Number(localStorage.getItem(`${title}Quiz_total`)) || 0;
   });
   const [animate, setAnimate] = useState(false);
   const [currentStreak, setCurrentStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(() => {
-    return Number(localStorage.getItem("bestStreak")) || 0;
+    return Number(localStorage.getItem(`${title}Quiz_bestStreak`)) || 0;
   });
   const [shake, setShake] = useState(false);
   const [streakBreak, setStreakBreak] = useState(false);
   useEffect(() => {
     generateRandomQuestion();
-  }, []);
+    setSelectedOption(null)
+    console.log(title, "my title")
+    const storedScore = Number(localStorage.getItem(`${title}Quiz_score`)) || 0;
+  const storedTotal = Number(localStorage.getItem(`${title}Quiz_total`)) || 0;
+  const storedBest =
+    Number(localStorage.getItem(`${title}Quiz_bestStreak`)) || 0;
+
+  setScore(storedScore);
+  setTotal(storedTotal);
+  setBestStreak(storedBest);
+  setCurrentStreak(0); 
+  }, [title]);
+
+
+
 
   useEffect(() => {
-    localStorage.setItem("score", score);
+    localStorage.setItem(`${title}Quiz_score`, score);
   }, [score]);
 
   useEffect(() => {
-    localStorage.setItem("total", total);
+    localStorage.setItem(`${title}Quiz_total`, total);
   }, [total]);
 
   useEffect(() => {
-    localStorage.setItem("bestStreak", bestStreak);
+    localStorage.setItem(`${title}Quiz_bestStreak`, bestStreak);
   }, [bestStreak]);
 
   const generateRandomQuestion = () => {
     if (!data || data.length === 0) return;
-    const randomIndex = Math.floor(Math.random() *data.length);
+    const randomIndex = Math.floor(Math.random() * data.length);
     const currentCharOnScreen = data[randomIndex];
-    const randomOptions =data.filter((item) => item !== currentCharOnScreen);
+    const randomOptions = data.filter((item) => item !== currentCharOnScreen);
 
     const selectedRandomOptions = randomOptions
       .sort(() => 0.5 - Math.random())
@@ -93,9 +109,9 @@ const Quiz = ({data , title}) => {
     setTotal(0);
     setCurrentStreak(0);
     setBestStreak(0);
-    localStorage.removeItem("score");
-    localStorage.removeItem("total");
-    localStorage.removeItem("bestStreak");
+    localStorage.removeItem(`${title}Quiz_score`);
+    localStorage.removeItem(`${title}Quiz_total`);
+    localStorage.removeItem(`${title}Quiz_bestStreak`);
     setSelectedOption(null);
     setShowNext(false);
     generateRandomQuestion();
@@ -112,46 +128,19 @@ const Quiz = ({data , title}) => {
         transition: "transform 0.1s ease-in-out",
       }}
     >
-      <div className="flex items-center justify-between w-full max-w-xl mx-auto mb-4">
-        <h1 className="font-bold text-3xl text-blue-950 dark:text-white tracking-tight">
-         {title} Quiz
-        </h1>
-
-        <button
-          onClick={handleReset}
-          className="px-4 py-2 text-sm bg-blue-500 text-white rounded-md shadow-sm hover:shadow-md hover:-translate-y-0.5 hover:bg-blue-600 transition-all duration-200"
-        >
-          Reset
-        </button>
-      </div>
-      {/* <h1 className="font-bold text-3xl text-blue-950 dark:text-white items-center mb-2">
-       data Quiz
-      <button onClick={handleReset} className="py-3 px-6 border text-sm ml-7 items-end border-blue-500 rounded-md bg-blue-400 text-white">
-        Reset
-      </button>
-      </h1> */}
-      <div className="grid grid-cols-2 w-full max-w-xl mx-auto gap-4 text-md  text-gray-700 dark:text-gray-300">
-        <p className="text-lg text-gray-700 dark:text-gray-300 font-semibold ">
-          Score: {score} / {total}
-        </p>
-
-        <p className="text-lg text-gray-700 dark:text-gray-300 font-semibold text-end">
-          Accuracy: {accuracy}%
-        </p>
-       
-        <p
-          className={`text-lg font-semibold transition-all duration-300 ${streakBreak ? "text-red-500 scale-110" : ""}`}
-        >
-          Current Streak: {currentStreak}
-        </p>
-        <p className="text-lg text-gray-700 dark:text-gray-300 font-semibold text-end">
-          Best Streak: {bestStreak}
-        </p>
-      </div>
+      <QuizStats
+        title={`${title} quiz`}
+        score={score}
+        total={total}
+        streak={currentStreak}
+        bestStreak={bestStreak}
+        accuracy={accuracy}
+        onReset={handleReset}
+      />
 
       <div className="flex flex-col gap-8 w-full">
         <p
-          className={`text-7xl font-bold flex justify-center items-center text-black dark:text-gray-400 p-8 rounded border border-blue-100 dark:border-gray-500 max-w-sm mx-auto shadow-md transition-transform duration-200 ${
+          className={`text-7xl font-bold flex justify-center items-center text-black whitespace-nowrap dark:text-gray-400 p-8 rounded border border-blue-100 dark:border-gray-500 max-w-sm mx-auto shadow-md transition-transform duration-200 ${
             animate ? "scale-110" : "scale-100"
           } ${shake ? "animate-shake" : ""}`}
         >
@@ -162,7 +151,7 @@ const Quiz = ({data , title}) => {
             <div key={index}>
               <button
                 className={`flex justify-center  text-gray-800 rounded ${!selectedOption ? "hover:bg-blue-50 dark:hover:bg-gray-600" : ""} active:scale-95 text-2xl w-full font-semibold dark:text-white border border-gray-300 dark:border-gray-500 px-8 py-4 h-16 ${selectedOption ? "cursor-not-allowed opacity-70" : "cursor-pointer"} ${!selectedOption ? "hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-gray-400" : ""} 
-            ${selectedOption ? (item.romaji === currentChar.romaji ? "bg-green-100 border-green-500 ring-2 ring-green-400 text-green-800 scale-105" : item.romaji === selectedOption ? "bg-red-100 border-red-500 ring-2 ring-red-400 text-red-800 scale-95" : "bg-white dark:bg-gray-700") : "bg-white dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-gray-600"} transition-all duration-200`}
+            ${selectedOption ? (item.romaji === currentChar.romaji ? "bg-green-100 border-green-500 ring-2 ring-green-400  text-black scale-105" : item.romaji === selectedOption ? "bg-red-100 border-red-500 ring-2 ring-red-400 text-red-800 scale-95" : "bg-white dark:bg-gray-700") : "bg-white dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-gray-600"} transition-all duration-200`}
                 onClick={() => handleAnswerClick(item.romaji)}
                 disabled={selectedOption !== null}
               >

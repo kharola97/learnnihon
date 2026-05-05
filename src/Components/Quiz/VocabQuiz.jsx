@@ -1,0 +1,219 @@
+import React,{useState, useEffect} from 'react'
+import { vocabData } from '../../data/vocabData'
+import QuizStats from '../QuizStats';
+
+const storage_key = "vocabQuiz"
+const VocabQuiz = () => {
+  const[currentVocab, setCurrentVocab] = useState(null);
+  const [answer, setAnswer] = useState("");
+  const [result, setResult] = useState(null);
+   const [showHint, setShowHint] = useState(false);
+   const [correctAnswer, setCorrectAnswer] = useState("");
+  const [score, setScore] = useState(() => {
+          return Number(localStorage.getItem(`${storage_key}_score`)) || 0;
+        });
+        const [streak, setStreak] = useState(0);
+        const [total, setTotal] = useState(() => {
+          return Number(localStorage.getItem(`${storage_key}_total`)) || 0;
+        });
+      
+        const [bestStreak, setBestStreak] = useState(() => {
+          return Number(localStorage.getItem(`${storage_key}_bestStreak`)) || 0;
+        });
+      
+        useEffect(() => {
+          localStorage.setItem(`${storage_key}_score`, score);
+        }, [score]);
+      
+        useEffect(() => {
+          localStorage.setItem(`${storage_key}_total`, total);
+        }, [total]);
+      
+        useEffect(() => {
+          localStorage.setItem(`${storage_key}_bestStreak`, bestStreak);
+        }, [bestStreak]);
+
+
+
+        useEffect(()=>{
+  generateRandomVocab()
+},[]);
+
+
+  const generateRandomVocab = () =>{
+     if(!vocabData || vocabData.length === 0) return;
+    const randomIndex = Math.floor(Math.random() * vocabData.length)
+    const randomVocab = vocabData[randomIndex]
+    console.log(randomVocab,"check vocab")
+    setCurrentVocab(randomVocab)
+  };
+
+    const handleReset = () => {
+    setAnswer("");
+    setShowHint(false);
+    setResult(null);
+    generateRandomVocab();
+    setTotal(0);
+    setScore(0);
+    setStreak(0);
+    setBestStreak(0);
+    localStorage.removeItem(`${storage_key}_score`);
+    localStorage.removeItem(`${storage_key}_total`);
+    localStorage.removeItem(`${storage_key}_bestStreak`);
+  };
+
+    const handleSubmit = (input) => {
+    if (!currentVocab) return;
+    const meaning = currentVocab.meaning
+      .split("/")
+      .map((m) => m.trim().toLowerCase());
+    const userInput = input.trim().toLowerCase();
+
+    if (meaning.includes(userInput)) {
+      // setShowNext((prev) => !prev);
+      setResult("Correct");
+      setScore((prev) => prev + 1);
+      setStreak((prev) => {
+        const newStreak = prev + 1;
+        if (newStreak > bestStreak) {
+          setBestStreak(newStreak);
+        }
+        return newStreak;
+      });
+      setTotal((prev) => prev + 1);
+    } else {
+      setResult("Wrong");
+      setStreak(0);
+      setTotal((prev) => prev + 1);
+    }
+    setCorrectAnswer(currentVocab.meaning);
+  };
+
+   const handleNextVocab = () => {
+    setAnswer("");
+    setShowHint(false);
+    setResult(null);
+    generateRandomVocab();
+  };
+
+    const handleShowHint = () => {
+    setShowHint((prev) => !prev);
+  };
+
+const accuracy = total === 0 ? 0 : Math.round((score / total) * 100);
+  return (
+    <div className="flex flex-col justify-center bg-white dark:bg-gray-700 items-center px-6 py-3 max-w-3xl mx-auto gap-4  mt-4 rounded-md  border border-gray-200 dark:border-gray-600
+shadow-lg backdrop-blur">
+      
+      <QuizStats
+      title={"Learn the vocab"}
+  score={score}
+  total={total}
+  streak={streak}
+  bestStreak={bestStreak}
+  accuracy={accuracy}
+  onReset={handleReset}
+/>
+    <p
+        className="text-7xl md:text-9xl mt-4 dark:bg-gray-800 shadow-md dark:text-white/40 px-8 py-6 font-extrabold tracking-wide
+drop-shadow-sm mb-2 whitespace-nowrap"
+      >
+        {currentVocab && currentVocab.word}
+      </p>
+       <button
+        onClick={() => handleShowHint()}
+        className={`bg-blue-400  text-white border px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-200
+active:scale-95  hover:-translate-y-1 hover:bg-blue-600 cursor-pointer dark:hover:bg-gray-800 dark:bg-gray-900 dark:border-none  dark:text-white/40 ${result !== null ? "hidden" : "block"} `}
+      >
+        {showHint ? "Hide Hint" : "Show HInt"}
+      </button>
+      <div
+        className={`${showHint ? "h-20 opacity-45" : "h-0 opacity-0"} overflow-hidden transition-all duration-150`}
+      >
+        {currentVocab &&
+          
+            <div
+              
+              className="text-md md:text-2xl text-black font-semibold dark:text-white"
+            >
+              <p>
+                <strong>{currentVocab.word}</strong> : {currentVocab.reading}
+              </p>
+            </div>
+          }
+      </div>
+
+      <input
+        type="text"
+        id="answer"
+        value={answer}
+        onChange={(e) => setAnswer(e.target.value)}
+        disabled={result !== null}
+        placeholder="Enter the meaning"
+        className="
+    w-full max-w-md
+    px-4 py-2
+    rounded-lg
+
+    bg-white text-gray-900
+    dark:bg-gray-800 dark:text-gray-100
+
+    border border-gray-300 dark:border-gray-600
+
+    placeholder-gray-400 dark:placeholder-gray-500
+
+    shadow-sm hover:shadow-md focus:shadow-lg
+
+    focus:outline-none
+   
+
+    transition-all duration-200 ease-in-out
+
+    disabled:opacity-50 disabled:cursor-not-allowed
+  "
+      />
+      <button
+        className={`px-4 py-2 border  rounded-lg
+shadow-md hover:shadow-lg
+transition-all duration-200
+active:scale-95 bg-blue-400 dark:bg-gray-900 dark:border-none  dark:text-white/40 cursor-pointer hover:-translate-y-1 hover:bg-blue-600 dark:hover:bg-gray-800 text-white ${result === null ? "block" : "hidden"}`}
+        onClick={() => handleSubmit(answer)}
+      >
+        Submit
+      </button>
+
+      {result === "Correct" && (
+        <p
+          className="text-green-500 font-semibold bg-green-100 
+px-4 py-2 rounded-lg"
+        >
+          Correct! ✅
+        </p>
+      )}
+
+      {result === "Wrong" && (
+        <div
+          className=" font-semibold text-center bg-red-100 text-red-700
+px-4 py-3 rounded-lg"
+        >
+          <p>Wrong ❌</p>
+          <p>Your answer: {answer}</p>
+          <p>Correct: {correctAnswer}</p>
+        </div>
+      )}
+      {result !== null && (
+        <button
+          onClick={handleNextVocab}
+          className="mt-6 px-6 py-3 max-w-sm mx-auto dark:bg-gray-900 dark:border-none  dark:text-white/40  bg-blue-400 text-white  shadow-md hover:-translate-y-0.5  hover:bg-blue-600 dark:hover:bg-gray-800  cursor-pointer rounded-lg
+ hover:shadow-lg
+transition-all duration-200
+active:scale-95"
+        >
+          Next Question →
+        </button>
+      )}
+    </div>
+  )
+}
+
+export default VocabQuiz

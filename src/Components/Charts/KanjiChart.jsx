@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {kanjiData} from "../data/kanjiData"
+import {kanjiData} from "../../data/kanjiData"
 const KanjiChart = () => {
 
   const [activeIndex, setActiveIndex] = useState(null);
