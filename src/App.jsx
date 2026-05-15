@@ -13,13 +13,15 @@ import { Routes, Route } from "react-router-dom";
 import VocabChart from "./Components/Charts/VocabChart";
 import VocabQuiz from "./Components/Quiz/VocabQuiz";
 import Dashboard from "./Components/Dashboard";
+import Grammer from "./Components/Grammer/Grammer";
 function App() {
   useThemeEffect();
 
   return (
-    <div className="min-h-screen bg-linear-to-br min-w-full from-blue-200 to-slate-50 dark:bg-linear-to-br dark:from-gray-600 dark:to-slate-900 transition-colors duration-300">
+    <div className="min-h-screen  bg-linear-to-br min-w-full from-blue-200 to-slate-50 dark:bg-linear-to-br dark:from-gray-600 dark:to-slate-900 transition-colors duration-300">
       <Navbar />
       <Routes>
+        <Route path="/" element={<Grammer title="grammer"/>}/>
         <Route path="/dashboard" element={<Dashboard title="dashboard"/>}/>
         <Route path="/vocab/test" element={<VocabQuiz title="Vocab Quiz"/>}/>
         <Route path="/vocab" element={<VocabChart title="Vocab chart" />} />
